@@ -1,0 +1,1 @@
+# bitcoin-web3-detailed--transaction-confirmation.com
