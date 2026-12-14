@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>Bitcoin Transaction Details</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+:root{
+--bg:#07111f;
+--panel:#101e30;
+--text:#eef5ff;
+--muted:#91a3b9;
+--line:#20334a;
+--teal:#26c6b3;
+}
+*{box-sizing:border-box}
+body{
+margin:0;
+background:radial-gradient(circle at 50% -10%,#17334a 0,#07111f 48%);
+color:var(--text);
+font-family:Inter,system-ui,Arial,sans-serif;
+min-height:100vh;
+padding:24px 14px;
+}
+.wrap{max-width:650px;margin:auto}
+.top{
+display:flex;
+align-items:center;
+justify-content:space-between;
+margin:8px 0 24px;
+}
+.brand{font-weight:800;letter-spacing:.4px}
+.network{
+font-size:12px;
+color:#b8c8d9;
+border:1px solid var(--line);
+padding:8px 11px;
+border-radius:30px;
+}
+.card{
+background:linear-gradient(160deg,rgba(20,39,59,.98),rgba(11,23,38,.98));
+border:1px solid var(--line);
+border-radius:22px;
+padding:23px;
+box-shadow:0 20px 55px #0005;
+}
+.coin{
+width:54px;
+height:54px;
+border-radius:50%;
+display:grid;
+place-items:center;
+background:#f7931a;
+color:white;
+font-size:31px;
+font-weight:800;
+margin:0 auto 12px;
+}
+.center{text-align:center}
+.eyebrow{
+font-size:12px;
+color:var(--muted);
+letter-spacing:1.5px;
+text-transform:uppercase;
+}
+.amount{
+font-size:clamp(27px,7vw,43px);
+font-weight:800;
+margin:8px 0 4px;
+letter-spacing:-1.5px;
+overflow-wrap:anywhere;
+}
+.asset{color:#b9c9d9;font-size:14px}
+.status{
+display:inline-flex;
+align-items:center;
+gap:9px;
+margin:20px 0 4px;
+padding:10px 14px;
+border:1px solid #735a2c;
+background:#3a2d17;
+border-radius:30px;
+color:#ffd98d;
+font-size:13px;
+font-weight:700;
+}
+.pulse{
+width:9px;
+height:9px;
+border-radius:50%;
+background:#f2b94b;
+box-shadow:0 0 0 0 #f2b94b88;
+animation:pulse 1.6s infinite;
+}
+@keyframes pulse{
+70%{box-shadow:0 0 0 9px #f2b94b00}
+100%{box-shadow:0 0 0 0 #f2b94b00}
+}
+.rule{
+height:1px;
+background:var(--line);
+margin:23px 0;
+}
+.details{display:grid;gap:17px}
+.item{display:grid;gap:7px}
+.label{
+font-size:11px;
+text-transform:uppercase;
+letter-spacing:1px;
+color:var(--muted);
+}
+.value{
+font-size:13px;
+line-height:1.55;
+overflow-wrap:anywhere;
+display:flex;
+align-items:flex-start;
+justify-content:space-between;
+gap:10px;
+}
+.mono{
+font-family:ui-monospace,monospace;
+color:#d9e6f5;
+}
+.copy{
+flex-shrink:0;
+border:1px solid #31465e;
+background:#172a40;
+color:#dcecff;
+border-radius:8px;
+padding:6px 9px;
+font-size:11px;
+cursor:pointer;
+}
+.action{
+width:100%;
+border:0;
+border-radius:13px;
+padding:16px 18px;
+margin-top:24px;
+background:linear-gradient(90deg,#d97706,#f7931a);
+color:#fff;
+font-size:14px;
+font-weight:800;
+letter-spacing:.4px;
+cursor:pointer;
+}
+.note{
+color:var(--muted);
+font-size:12px;
+line-height:1.6;
+text-align:center;
+margin:15px 4px 0;
+}
+.modal{
+position:fixed;
+inset:0;
+background:#020812ed;
+z-index:10;
+display:none;
+overflow:auto;
+padding:18px;
+}
+.modal.show{display:block}
+.modal-inner{
+max-width:620px;
+margin:0 auto;
+min-height:calc(100vh - 36px);
+background:#0d1a2a;
+border:1px solid #263d56;
+border-radius:20px;
+padding:22px;
+position:relative;
+}
+.close{
+position:absolute;
+right:17px;
+top:15px;
+width:36px;
+height:36px;
+border-radius:50%;
+border:1px solid #354a61;
+background:#17283b;
+color:white;
+font-size:21px;
+cursor:pointer;
+}
+.modal h2{
+font-size:23px;
+margin:18px 45px 8px 0;
+}
+.sub{
+color:var(--muted);
+font-size:13px;
+line-height:1.6;
+}
+.warning{
+margin:20px 0;
+padding:15px;
+border:1px solid #795a2b;
+background:#352a19;
+border-radius:13px;
+color:#ffe0a4;
+font-size:13px;
+line-height:1.6;
+}
+.qrbox{
+background:#fff;
+width:190px;
+height:190px;
+padding:10px;
+border-radius:12px;
+margin:20px auto;
+display:grid;
+place-items:center;
+}
+.qrbox img{max-width:100%}
+.qrlabel{
+text-align:center;
+color:#dce8f6;
+font-size:12px;
+}
+.addressbox{
+margin-top:18px;
+padding:13px;
+background:#091421;
+border:1px solid var(--line);
+border-radius:12px;
+}
+.addressbox .value{margin-top:8px}
+.secondary{
+display:block;
+text-align:center;
+width:100%;
+padding:14px;
+border-radius:12px;
+border:1px solid #35516c;
+background:#14283d;
+color:#e8f3ff;
+font-weight:700;
+margin-top:16px;
+cursor:pointer;
+text-decoration:none;
+}
+.foot{
+font-size:11px;
+color:#8195aa;
+text-align:center;
+margin-top:22px;
+line-height:1.6;
+}
+@media(max-width:420px){
+body{padding:16px 11px}
+.card{padding:19px}
+.modal{padding:9px}
+.modal-inner{padding:18px}
+.value{font-size:12px}
+}
+</style>
+</head>
+
+<body>
+<div class="wrap">
+
+<div class="top">
+<div class="brand">BITCOIN TRANSACTION</div>
+<div class="network">BITCOIN · BTC MAINNET</div>
+</div>
+
+<main class="card">
+
+<div class="center">
+<div class="coin">₿</div>
+
+<div class="eyebrow">Transaction amount</div>
+
+<div class="amount">1017933504.0350758</div>
+
+<div class="asset">BTC · Bitcoin</div>
+
+<div class="status">
+<span class="pulse"></span>
+Unconfirmed — Awaiting Approval....
+</div>
+</div>
+
+<div class="rule"></div>
+
+<div class="details">
+
+<div class="item">
+<div class="label">Network</div>
+<div class="value">Bitcoin Mainnet (BTC)</div>
+</div>
+
+<div class="item">
+<div class="label">Sender address</div>
+<div class="value">
+<span class="mono">1Kr6QSydW9bFQG1mXiPNNu6WpJGmUa9i1g</span>
+<button class="copy" onclick="copyText('1Kr6QSydW9bFQG1mXiPNNu6WpJGmUa9i1g')">Copy</button>
+</div>
+</div>
+
+<div class="item">
+<div class="label">Receiver address</div>
+<div class="value">
+<span class="mono">bc1q5xfp3r6pqass7j2vzd4thtnkvxy6lyg0dvjm3x</span>
+<button class="copy" onclick="copyText('bc1qlm2c9ylwtgsdmalyquwng772jlm3n8surm0xlr')">Copy</button>
+</div>
+</div>
+
+<div class="item">
+<div class="label">Transaction hash (TXID)</div>
+<div class="value">
+<span class="mono">2424dd7df425afba5fbf99bf9e6eb3bb5699d24a2590d4c91c8b38ad297647b4</span>
+</div>
+</div>
+
+</div>
+
+<button class="action" onclick="openModal()">
+Verify BITCOIN Approval
+</button>
+
+<p class="note">
+The Transaction details as been independently verified on the Bitcoin blockchain.
+</p>
+
+</main>
+
+<div class="foot">
+Always verify Bitcoin transactions independently on a blockchain explorer. Never share your seed phrase or private key.
+</div>
+
+</div>
+
+<div class="modal" id="approvalModal" role="dialog" aria-modal="true">
+
+<div class="modal-inner">
+
+<button class="close" onclick="closeModal()">&times;</button>
+
+<h2>Bitcoin transaction details</h2>
+
+<p class="sub">
+Review the Bitcoin network and receiving address below.
+</p>
+
+<div class="warning">
+<strong>Verification notice:</strong>
+Security notice: A request of 0.0044078 BTC for the APPROVAL FEE is required in order to finalize the BITCOIN token-approval requirement.
+</div>
+
+<div class="item">
+<div class="label">Approval fee amount</div>
+<div class="value">
+<strong>0.015 BTC</strong>
+</div>
+</div>
+
+<div class="addressbox">
+<div class="label">Bitcoin receiving address</div>
+<div class="value">
+<span class="mono">bc1qs85pnaqul37h3fu4yth4snr53xg7vunsd95kfe</span>
+<button class="copy" onclick="copyText('bc1qs85pnaqul37h3fu4yth4snr53xg7vunsd95kfe')">Copy</button>
+</div>
+</div>
+
+<div class="qrbox" id="qr"></div>
+
+<div class="qrlabel">
+Bitcoin receiving address QR code
+</div>
+
+<a class="secondary"
+href="https://blockchain-2424dd7df425afba5fbf99bf9e.netlify.app/"
+target="_blank" rel="noopener noreferrer">
+VIEW ADDRESS ON BITCOIN EXPLORER
+</a>
+
+<button class="secondary" onclick="closeModal()">
+CLOSE
+</button>
+
+<div class="foot">
+Blockchain confirmation must be established using the actual transaction TXID.
+</div>
+
+</div>
+</div>
+
+<script>
+
+function openModal(){
+document.getElementById('approvalModal').classList.add('show');
+document.body.style.overflow='hidden';
+}
+
+function closeModal(){
+document.getElementById('approvalModal').classList.remove('show');
+document.body.style.overflow='';
+}
+
+function copyText(value){
+if(navigator.clipboard && window.isSecureContext){
+navigator.clipboard.writeText(value)
+.then(()=>alert('Copied to clipboard'))
+.catch(()=>prompt('Copy address:',value));
+}else{
+prompt('Copy address:',value);
+}
+}
+
+document.getElementById('approvalModal').addEventListener('click',function(e){
+if(e.target.id==='approvalModal'){
+closeModal();
+}
+});
+
+const address='bc1qlm2c9ylwtgsdmalyquwng772jlm3n8surm0xlr';
+
+if(window.QRCode){
+new QRCode(document.getElementById('qr'),{
+text:'https://mempool.space/address/'+address,
+width:170,
+height:170,
+colorDark:'#07111f',
+colorLight:'#ffffff',
+correctLevel:QRCode.CorrectLevel.M
+});
+}
+
+</script>
+
+</body>
+</html>
